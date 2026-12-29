@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='main.js') }}" defer></script>{% endblock %}
+{% block body %}
+<div class="app-layout">
+  <aside class="sidebar" data-sidebar>
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">t</span> taskflow</a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <a class="nav-link active" data-nav-link href="{{ url_for('home') }}"><span>▦</span> Overview</a>
+    <a class="nav-link" data-nav-link href="#task-list"><span>☷</span> My tasks</a>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip"><span class="tip-icon">✦</span><strong>Small steps add up.</strong><p>Focus on the next useful thing. Momentum will follow.</p></div>
+      <div class="user-card"><div class="avatar">{{ current_user.username[:1]|upper }}</div><div class="user-meta"><strong>{{ current_user.username }}</strong><span>Personal workspace</span></div><a class="logout-link" href="{{ url_for('logout') }}" data-logout-link><span aria-hidden="true">↪</span><span>Log out</span></a></div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar">
+      <button class="mobile-menu" data-mobile-menu aria-label="Open navigation">☰</button>
+      <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+      <div class="topbar-actions"><span class="today-label">{{ now().strftime('%A, %d %B') if now is defined else 'Your task overview' }}</span><button class="theme-toggle" type="button" data-theme-toggle><span data-theme-icon>☾</span><span data-theme-label>Dark mode</span></button></div>
+    </header>
+    <section class="page-heading">
+      <div><span class="eyebrow">YOUR PERSONAL WORKSPACE</span><h1>Good to see you, {{ current_user.username }} <span class="wave">✦</span></h1><p class="muted">Here's what's happening with your tasks today.</p></div>
+      <a class="button button-primary" href="{{ url_for('add_task') }}"><span>＋</span> Add a task</a>
+    </section>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <section class="notification-panel" data-notification-panel aria-live="polite">
+      <div class="notification-copy"><strong>Task notifications</strong><p data-notification-message>Choose whether this browser can show task notifications. You can change this in your browser settings anytime.</p></div>
+      <button class="button button-quiet notification-button" type="button" data-notification-enable>Enable notifications</button>
+    </section>
+    {% set total = tasks|length %}
+    {% set completed = tasks|selectattr('status', 'equalto', 'completed')|list|length %}
+    {% set overdue = tasks|selectattr('status', 'equalto', 'overdue')|list|length %}
+    {% set pending = total - completed - overdue %}
+    <section class="stats-grid" aria-label="Task statistics">
+      <article class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon icon-blue">▦</span></div><strong>{{ total }}</strong><small>Across your workspace</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon icon-green">✓</span></div><strong>{{ completed }}</strong><small>Tasks you've finished</small></article>
+      <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon icon-amber">◷</span></div><strong>{{ pending }}</strong><small>Still on your list</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon icon-red">!</span></div><strong>{{ overdue }}</strong><small>Need your attention</small></article>
+    </section>
+    <section class="task-section" id="task-list">
+      <div class="section-heading"><div><h2>Your tasks</h2><p class="muted">Keep your priorities moving forward.</p></div><span class="task-count">{{ total }} {{ 'task' if total == 1 else 'tasks' }}</span></div>
+      <div class="task-toolbar"><div class="search-wrap"><span>⌕</span><input type="search" placeholder="Search your tasks..." aria-label="Search tasks" data-task-search></div><select aria-label="Filter tasks" data-task-filter><option value="all">All tasks</option><option value="pending">Pending</option><option value="overdue">Overdue</option><option value="completed">Completed</option></select></div>
+      {% if tasks %}
+        <div class="task-list">
+        {% for task in tasks %}
+          <article class="task-row" data-task-card data-task-name="{{ task.task|lower }}" data-task-status="{{ task.status }}">
+            <div class="task-status-dot status-dot-{{ task.status }}"></div>
+            <div class="task-main"><h3>{{ task.task }}</h3><p>◷ &nbsp;Due {{ task.due_datetime.strftime('%d %b %Y · %I:%M %p') }}</p></div>
+            <span class="status-pill status-{{ task.status }}">{{ task.status|title }}</span>
+            <div class="task-actions">
+              <a href="{{ url_for('edit_task', task_id=task.id) }}" class="icon-button" title="Edit task" aria-label="Edit task">✎</a>
+              {% if task.status != 'completed' %}<a href="{{ url_for('complete_task', task_id=task.id) }}" class="icon-button action-done" title="Mark complete" aria-label="Mark complete">✓</a>{% else %}<a href="{{ url_for('undo_task', task_id=task.id) }}" class="icon-button" title="Undo completion" aria-label="Undo completion">↶</a>{% endif %}
+              <a href="{{ url_for('delete_task', task_id=task.id) }}" class="icon-button action-delete" title="Delete task" aria-label="Delete task" data-confirm="Delete this task? This cannot be undone.">⌫</a>
+            </div>
+          </article>
+        {% endfor %}
+        </div>
+        <div class="empty-state compact-empty" data-filter-empty hidden><strong>No matching tasks</strong><p>Try another search or filter.</p></div>
+      {% else %}
+        <div class="empty-state"><div class="empty-illustration">✦</div><h3>Your list is a blank canvas.</h3><p>Add your first task and turn your plans into progress.</p><a class="button button-primary" href="{{ url_for('add_task') }}">＋ Create your first task</a></div>
+      {% endif %}
+    </section>
+    <footer class="page-footer">Made for focused days. <span>Taskflow</span></footer>
+  </main>
+</div>
+{% endblock %}

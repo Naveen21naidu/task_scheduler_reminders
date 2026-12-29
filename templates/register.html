@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Create your account{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<main class="auth-shell">
+  <section class="auth-story">
+    <a class="brand brand-light" href="{{ url_for('login') }}"><span class="brand-mark">t</span> taskflow</a>
+    <div class="story-copy">
+      <span class="eyebrow">START SMALL. BUILD MOMENTUM.</span>
+      <h1>Your next chapter<br>begins <em>with focus.</em></h1>
+      <p>Create a space for your priorities. Organize what needs doing and give your best work the attention it deserves.</p>
+      <div class="story-note"><span class="note-dot"></span> Plan with intention. Progress with confidence.</div>
+    </div>
+    <div class="story-footer">Make today count.</div>
+  </section>
+  <section class="auth-panel">
+    <button class="theme-toggle auth-theme" type="button" data-theme-toggle><span data-theme-icon>☾</span><span data-theme-label>Dark mode</span></button>
+    <div class="auth-card">
+      <div class="mobile-brand"><span class="brand-mark">t</span> taskflow</div>
+      <span class="eyebrow">GET STARTED — IT'S FREE</span>
+      <h2>Create your account</h2>
+      <p class="muted">A more organized day is just a few details away.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+      {% endwith %}
+      <form method="POST" class="form-stack">
+        <label for="username">Your name</label>
+        <input id="username" type="text" name="username" placeholder="How should we call you?" autocomplete="username" required>
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="password">Create password</label>
+        <input id="password" type="password" name="password" placeholder="Choose a secure password" autocomplete="new-password" required>
+        <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+    <div class="auth-legal">Your personal space to plan and do.</div>
+  </section>
+</main>
+{% endblock %}

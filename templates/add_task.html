@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Add a task{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='main.js') }}" defer></script>{% endblock %}
+{% block body %}
+<div class="app-layout">
+  <aside class="sidebar" data-sidebar><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">t</span> taskflow</a><div class="sidebar-label">WORKSPACE</div><a class="nav-link" data-nav-link href="{{ url_for('home') }}"><span>▦</span> Overview</a><a class="nav-link active" data-nav-link href="{{ url_for('home') }}#task-list"><span>☷</span> My tasks</a><div class="sidebar-bottom"><div class="user-card"><div class="avatar">{{ current_user.username[:1]|upper }}</div><div class="user-meta"><strong>{{ current_user.username }}</strong><span>Personal workspace</span></div><a class="logout-link" href="{{ url_for('logout') }}" data-logout-link><span aria-hidden="true">↪</span><span>Log out</span></a></div></div></aside>
+  <main class="main-content form-page"><header class="topbar"><button class="mobile-menu" data-mobile-menu aria-label="Open navigation">☰</button><div class="breadcrumb"><a href="{{ url_for('home') }}">Workspace</a> <span>/</span> <strong>New task</strong></div><button class="theme-toggle" type="button" data-theme-toggle><span data-theme-icon>☾</span><span data-theme-label>Dark mode</span></button></header>
+    <div class="form-card"><a class="back-link" href="{{ url_for('home') }}">← Back to overview</a><span class="eyebrow">MAKE IT HAPPEN</span><h1>Create a task</h1><p class="muted">Give your next priority a name and a deadline.</p>
+      <form method="POST" class="form-stack task-form" data-task-form novalidate><label for="task">Task name</label><input id="task" type="text" name="task" placeholder="e.g. Finish project proposal" maxlength="200" required autocomplete="off" autofocus><label for="due_datetime">Due date &amp; time</label><input id="due_datetime" type="datetime-local" name="due_datetime" required><p class="form-feedback" data-form-feedback role="alert" hidden></p><div class="form-actions"><a class="button button-quiet" href="{{ url_for('home') }}">Cancel</a><button class="button button-primary" type="submit">Create task <span>→</span></button></div></form>
+    </div>
+  </main>
+</div>
+{% endblock %}

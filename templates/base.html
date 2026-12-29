@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="A calm, focused space to plan and complete your tasks.">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <title>{% block title %}Taskflow{% endblock %} · Taskflow</title>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block body %}{% endblock %}
+  {% block page_scripts %}{% endblock %}
+  <dialog class="confirm-dialog" data-logout-dialog aria-labelledby="logout-dialog-title">
+    <div class="dialog-mark" aria-hidden="true">↪</div>
+    <h2 id="logout-dialog-title">Log out of Taskflow?</h2>
+    <p>You'll need to sign in again to access your tasks.</p>
+    <div class="dialog-actions">
+      <button type="button" class="button button-quiet" data-logout-cancel>Cancel</button>
+      <a class="button button-danger" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </dialog>
+  <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+</body>
+</html>

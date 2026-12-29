@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit task{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='main.js') }}" defer></script>{% endblock %}
+{% block body %}
+<div class="app-layout">
+  <aside class="sidebar" data-sidebar><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">t</span> taskflow</a><div class="sidebar-label">WORKSPACE</div><a class="nav-link" data-nav-link href="{{ url_for('home') }}"><span>▦</span> Overview</a><a class="nav-link active" data-nav-link href="{{ url_for('home') }}#task-list"><span>☷</span> My tasks</a><div class="sidebar-bottom"><div class="user-card"><div class="avatar">{{ current_user.username[:1]|upper }}</div><div class="user-meta"><strong>{{ current_user.username }}</strong><span>Personal workspace</span></div><a class="logout-link" href="{{ url_for('logout') }}" data-logout-link><span aria-hidden="true">↪</span><span>Log out</span></a></div></div></aside>
+  <main class="main-content form-page"><header class="topbar"><button class="mobile-menu" data-mobile-menu aria-label="Open navigation">☰</button><div class="breadcrumb"><a href="{{ url_for('home') }}">Workspace</a> <span>/</span> <strong>Edit task</strong></div><button class="theme-toggle" type="button" data-theme-toggle><span data-theme-icon>☾</span><span data-theme-label>Dark mode</span></button></header>
+    <div class="form-card"><a class="back-link" href="{{ url_for('home') }}">← Back to overview</a><span class="eyebrow">REFINE YOUR PLAN</span><h1>Edit task</h1><p class="muted">Make an adjustment and keep moving forward.</p>
+      <form method="POST" class="form-stack task-form" data-task-form novalidate><label for="task">Task name</label><input id="task" type="text" name="task" value="{{ task.task }}" maxlength="200" required autocomplete="off"><label for="due_datetime">Due date &amp; time</label><input id="due_datetime" type="datetime-local" name="due_datetime" value="{{ task.due_datetime.strftime('%Y-%m-%dT%H:%M') }}" required><p class="form-feedback" data-form-feedback role="alert" hidden></p><div class="form-actions"><a class="button button-quiet" href="{{ url_for('home') }}">Cancel</a><button class="button button-primary" type="submit">Save changes <span>→</span></button></div></form>
+    </div>
+  </main>
+</div>
+{% endblock %}
